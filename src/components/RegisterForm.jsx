@@ -6,7 +6,8 @@ export default function RegisterForm({ onSwitch }) {
 
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
-  const [email, setEmail] = useState('') 
+  const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -18,6 +19,7 @@ export default function RegisterForm({ onSwitch }) {
     const e = {}
     if (!firstName.trim()) e.firstName = 'First name is required.'
     if (!lastName.trim()) e.lastName = 'Last name is required.'
+    if (!username.trim()) e.username = 'Username is required.'
     if (!email.trim()) e.email = 'Email is required.'
     else if (!/^\S+@\S+\.\S+$/.test(email.trim())) e.email = 'Enter a valid email.'
     if (!phone.trim()) e.phone = 'Phone number is required.'
@@ -43,11 +45,13 @@ export default function RegisterForm({ onSwitch }) {
       await register({
         firstName: firstName.trim(),
         lastName: lastName.trim(),
+        username: username.trim(),
         email: email.trim().toLowerCase(),
         phone: phone.trim(),
         password
       })
-      setSuccess('Registration successful! You are now logged in.')
+      setSuccess('Registration successful! Please log in.')
+      setTimeout(() => onSwitch(), 1000) // redirect to login after 1s
     } catch (err) {
       setErrors({ general: err.message || 'Registration failed.' })
     }
@@ -68,6 +72,12 @@ export default function RegisterForm({ onSwitch }) {
           Last name
           <input className="input" value={lastName} onChange={e => setLastName(e.target.value)} />
           {errors.lastName && <div className="error">{errors.lastName}</div>}
+        </label>
+
+        <label className="label">
+          Username
+          <input className="input" value={username} onChange={e => setUsername(e.target.value)} />
+          {errors.username && <div className="error">{errors.username}</div>}
         </label>
 
         <label className="label">

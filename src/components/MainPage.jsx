@@ -6,11 +6,12 @@ export default function MainPage() {
 
   return (
     <div className="card" role="main">
-      <h2>MainPage</h2>
+      <h2>Main Page</h2>
 
       {user ? (
         <>
-          <p><strong>Name:</strong> {user.firstName} {user.lastName}</p>
+          <p><strong>Full Name:</strong> {user.firstName} {user.lastName}</p>
+          <p><strong>Username:</strong> {user.username}</p>
           <p><strong>Email:</strong> {user.email}</p>
           <p><strong>Phone:</strong> {user.phone}</p>
 

@@ -5,7 +5,6 @@ const SESSION_KEY = 'app_session_v1'
 
 const AuthContext = createContext(null)
 
-//localStorage Helpers
 function readUsers() {
   try {
     const raw = localStorage.getItem(USERS_KEY)
@@ -38,12 +37,10 @@ function getSessionUserId() {
   }
 }
 
-// Authorization Provider
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
 
-  // Loading session
   useEffect(() => {
     const id = getSessionUserId()
     if (id) {
@@ -54,25 +51,24 @@ export function AuthProvider({ children }) {
     setLoading(false)
   }, [])
 
-  //Register
-  function register({ firstName, lastName, email, phone, password }) {
+  function register({ firstName, lastName, username, email, phone, password }) {
     const users = readUsers()
 
-    const conflict = users.find(u => u.phone === phone || u.email === email)
+    const conflict = users.find(u => u.phone === phone || u.email === email || u.username === username)
     if (conflict) {
-      if (conflict.phone === phone && conflict.email === email) {
-        throw new Error('A user with this phone and email already exists.')
-      } else if (conflict.phone === phone) {
-        throw new Error('A user with this phone already exists.')
-      } else {
-        throw new Error('A user with this email already exists.')
-      }
+      if (conflict.username === username)
+        throw new Error('Username already taken.')
+      if (conflict.email === email)
+        throw new Error('Email already registered.')
+      if (conflict.phone === phone)
+        throw new Error('Phone number already used.')
     }
 
     const newUser = {
       id: Date.now().toString(),
       firstName,
       lastName,
+      username,
       email,
       phone,
       password
@@ -81,12 +77,10 @@ export function AuthProvider({ children }) {
     users.push(newUser)
     writeUsers(users)
 
-    setSession(newUser.id)
-    setUser(newUser)
+    // don’t auto-login, just save
     return newUser
   }
 
-  //Login
   function login({ email, password }) {
     const users = readUsers()
     const found = users.find(u => u.email === email)
@@ -98,16 +92,13 @@ export function AuthProvider({ children }) {
     return found
   }
 
-  // Logout
   function logout() {
     clearSession()
     setUser(null)
   }
 
-  //Profile
   function updateProfile(updates = {}) {
     if (!user) return null
-
     const users = readUsers()
     const idx = users.findIndex(u => u.id === user.id)
     if (idx === -1) return null
@@ -125,7 +116,6 @@ export function AuthProvider({ children }) {
   )
 }
 
-//Hook
 export function useAuth() {
   const ctx = useContext(AuthContext)
   if (!ctx) throw new Error('useAuth must be used within AuthProvider')
